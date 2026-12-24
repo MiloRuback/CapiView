@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-24  
 **Fase:** Fase 6 — Testes, Empacotamento Windows (`.exe`), Capturas e Repositório  
-**Status:** Implementação e validação local concluídas (aguardando apenas push/publicação da tag no GitHub para ativação da URL remota)  
+**Status:** Implementação, testes, instalador local e envio ao GitHub (`main` + tag `v1.0.0`) concluídos; inspeção remota não-autenticada bloqueada por visibilidade privada / Chrome DevTools inativo.  
 
 ---
 
@@ -45,5 +45,10 @@
   - Link da página de Release: `https://github.com/MiloRuback/CapiView/releases/latest`
   - `electron-builder.yml`: `artifactName: CapiView-Setup.exe`
   - Workflow automático `.github/workflows/release.yml`: envia `dist/CapiView-Setup.exe` no Release ao publicar tag `v*`.
-- **Inspeção remota atual:** Ao testar `https://github.com/MiloRuback/CapiView`, `.../releases/latest` e `.../releases/latest/download/CapiView-Setup.exe`, o GitHub retornou **HTTP 404**, porque o repositório remoto ainda contém apenas o commit inicial (`ef64ffa`) sem o código, sem a tag/release `v1.0.0` publicada (e possivelmente configurado como privado).
-- **Ação necessária para zerar o 404:** Enviar os commits para `origin/main`, publicar o Release `v1.0.0` (via tag `v1.0.0` com o workflow `.github/workflows/release.yml` ou anexo direto de `dist/CapiView-Setup.exe`), garantir que o repositório esteja público (se destinado a download aberto sem login) e executar `npm run verify:links:remote` confirmando HTTP `200`/`302`.
+- **Inspeção remota executada após o envio ao GitHub (`main` e tag `v1.0.0` enviados):**
+  - `git push origin main` e `git push origin v1.0.0` concluídos com sucesso para `https://github.com/MiloRuback/CapiView.git`, disparando o workflow `.github/workflows/release.yml`.
+  - A checagem HTTP pública (`npm run verify:links:remote` / `fetch HEAD`) retornou `404` tanto para `https://github.com/MiloRuback/CapiView` quanto para `.../releases/latest` e `.../releases/latest/download/CapiView-Setup.exe`, indicando que o repositório está configurado como **Privado** no GitHub (ou aguardando conclusão/visibilidade pública).
+  - A tentativa de inspeção via navegador autenticado encontrou o Chrome sem depuração remota habilitada (`chrome://inspect/#remote-debugging` ausente / sem `DevToolsActivePort`).
+- **Ação final de validação recomendada para a desenvolvedora:**
+  1. Verificar em `https://github.com/MiloRuback/CapiView/actions` se o workflow `Release Windows Installer` para `v1.0.0` concluiu com sucesso e gerou o Release com `CapiView-Setup.exe`.
+  2. Se desejar download público aberto sem login (e aprovação automática de `npm run verify:links:remote`), alterar a visibilidade do repositório no GitHub para **Público** e testar o botão **Download** diretamente no `README.md`.

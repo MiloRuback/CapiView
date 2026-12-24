@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:;" />
+  <title>CapiView</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div id="appRoot" class="app-shell">
+    <!-- TOP BAR -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="btnMenuToggle" class="icon-btn menu-btn" type="button" title="Abrir Configurações (Menu)" aria-label="Abrir Configurações">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
+        </button>
+
+        <div class="brand-badge">
+          <img src="assets/capiview-logo.png" alt="Logo CapiView" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-name">CapiView</span>
+            <span class="brand-subtitle">Capture Studio</span>
+          </div>
+        </div>
+
+        <div id="streamStatusPill" class="status-pill status-idle" title="Status do dispositivo de visualização">
+          <span class="status-dot"></span>
+          <span id="streamStatusText">Aguardando dispositivo</span>
+        </div>
+
+        <div id="orientationBadge" class="orientation-pill" title="A imagem é exibida em orientação fiel sem espelhamento">
+          Orientação Original
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div id="headerRecBadge" class="header-rec-badge hidden">
+          <span class="rec-pulse-dot"></span>
+          <span id="headerRecText">REC 00:00:00</span>
+        </div>
+
+        <button id="btnOpenSettings" class="pill-btn" type="button" title="Abrir aba de Configurações">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Configurações</span>
+        </button>
+
+        <button id="btnSidebarToggle" class="icon-btn" type="button" title="Mostrar/Ocultar Painel de Dispositivos" aria-label="Mostrar ou ocultar painel lateral">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="15" y1="3" x2="15" y2="21" />
+          </svg>
+        </button>
+
+        <div class="window-controls">
+          <button id="btnWinMin" class="win-btn" type="button" title="Minimizar" aria-label="Minimizar janela">
+            <svg viewBox="0 0 12 12" width="11" height="11"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.4"/></svg>
+          </button>
+          <button id="btnWinMax" class="win-btn" type="button" title="Maximizar / Restaurar Janela" aria-label="Maximizar janela">
+            <svg viewBox="0 0 12 12" width="11" height="11"><rect x="2.2" y="2.2" width="7.6" height="7.6" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button id="btnWinClose" class="win-btn win-close" type="button" title="Fechar CapiView" aria-label="Fechar">
+            <svg viewBox="0 0 12 12" width="11" height="11">
+              <line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="1.4"/>
+              <line x1="9.5" y1="2.5" x2="2.5" y2="9.5" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace-grid">
+      <!-- CENTRAL VIEWPORT COLUMN -->
+      <section class="center-column">
+        <!-- VIDEO STAGE (CENTER HERO) -->
+        <div id="videoStage" class="video-stage">
+          <video id="previewVideo" autoplay playsinline muted></video>
+
+          <!-- Fullscreen top quick header (only visible in maximized/fullscreen stage mode) -->
+          <div id="fullscreenTopHud" class="fullscreen-top-hud">
+            <div class="hud-left">
+              <img src="assets/capiview-logo.png" alt="" class="hud-mini-logo" />
+              <span class="hud-title">CapiView</span>
+              <span id="hudStreamMeta" class="hud-meta">Sem sinal</span>
+            </div>
+            <div class="hud-right">
+              <select id="hudVideoSelect" class="hud-select" title="Trocar dispositivo de vídeo em tela cheia" aria-label="Dispositivo em tela cheia"></select>
+              <button id="btnHudSettings" class="hud-chip-btn" type="button" title="Configurações">
+                ⚙ Config
+              </button>
+              <button id="btnHudExitFullscreen" class="hud-chip-btn" type="button" title="Sair do modo maximizado (F ou Esc)">
+                ✕ Sair da Tela Cheia
+              </button>
+            </div>
+          </div>
+
+          <!-- Always-visible small REC pill during fullscreen recording -->
+          <div id="fullscreenRecPill" class="fullscreen-rec-pill hidden">
+            <span class="rec-pulse-dot"></span>
+            <span id="fullscreenRecText">REC 00:00:00</span>
+          </div>
+
+          <!-- Empty state / onboarding card -->
+          <div id="stageEmptyState" class="stage-empty-state">
+            <div class="empty-card">
+              <img src="assets/capiview-logo.png" alt="Capivara CapiView" class="empty-mascot" />
+              <h2>Pronto para visualizar sua placa de captura</h2>
+              <p>
+                Conecte a dock do seu <strong>Nintendo Switch</strong> ou câmera via USB ao computador e escolha o dispositivo pelo nome ao lado para jogar sem inversão de imagem e com latência mínima.
+              </p>
+              <div class="empty-actions">
+                <button id="btnEmptyRefresh" class="btn-primary" type="button">
+                  ↻ Buscar Dispositivos USB
+                </button>
+                <button id="btnEmptySimulation" class="btn-secondary" type="button">
+                  ▶ Testar com Sinal de Simulação
+                </button>
+              </div>
+              <div id="emptyDeviceHint" class="empty-hint">
+                Procurando dispositivos de vídeo conectados...
+              </div>
+            </div>
+          </div>
+
+          <!-- Export progress toast inside stage -->
+          <div id="exportProgressBanner" class="export-banner hidden">
+            <div class="export-banner-row">
+              <span id="exportBannerLabel">Finalizando MP4...</span>
+              <span id="exportBannerPct">0%</span>
+            </div>
+            <div class="export-bar-track">
+              <div id="exportBannerFill" class="export-bar-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM CONTROL DOCK (BELOW MAIN SCREEN, FLOATS IN FULLSCREEN) -->
+        <div id="controlDock" class="control-dock">
+          <div class="dock-group dock-recording">
+            <button id="btnRecStart" class="rec-btn rec-btn-start" type="button" title="Iniciar gravação">
+              <span class="rec-icon-dot"></span>
+              <span>Gravar</span>
+              <kbd id="badgeKeyStart" class="key-hint">F9</kbd>
+            </button>
+
+            <button id="btnRecPause" class="rec-btn rec-btn-pause" type="button" disabled title="Pausar ou retomar gravação">
+              <span id="pauseBtnIcon">⏸</span>
+              <span id="pauseBtnLabel">Pausar</span>
+              <kbd id="badgeKeyPause" class="key-hint">F10</kbd>
+            </button>
+
+            <button id="btnRecStop" class="rec-btn rec-btn-stop" type="button" disabled title="Parar e salvar gravação">
+              <span class="stop-square"></span>
+              <span>Parar</span>
+              <kbd id="badgeKeyStop" class="key-hint">F11</kbd>
+            </button>
+
+            <div class="timer-block">
+              <span id="recTimer" class="rec-timer">00:00:00</span>
+              <span id="recQualityTag" class="rec-quality-tag">1080p · MP4</span>
+            </div>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <div class="dock-group dock-audio" title="Volume do dispositivo visualizado no computador">
+            <button id="btnMute" class="icon-btn mute-btn" type="button" title="Silenciar / Ativar áudio (M)" aria-label="Silenciar dispositivo">
+              <svg id="iconVolumeOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="iconVolumeMuted" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+
+            <div class="volume-slider-wrap">
+              <div class="volume-top-row">
+                <span class="volume-label">Volume do Dispositivo</span>
+                <span id="volumeValue" class="volume-pct">100%</span>
+              </div>
+              <input id="volumeSlider" type="range" min="0" max="150" value="100" step="1" aria-label="Volume do dispositivo visualizado" />
+              <div class="vu-track" title="Nível de áudio em tempo real">
+                <div id="vuMeterFill" class="vu-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <div class="dock-group dock-actions">
+            <button id="btnSnapshot" class="dock-action-btn" type="button" title="Tirar foto da tela atual (F8)">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+              </svg>
+              <span>Foto</span>
+            </button>
+
+            <button id="btnFullscreen" class="dock-action-btn dock-action-accent" type="button" title="Maximizar tela de transmissão (F)">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+              <span id="fullscreenBtnLabel">Maximizar Tela</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDE PANEL (DISPOSITIVOS E HISTÓRICO) -->
+      <aside id="sidePanel" class="side-panel">
+        <div class="panel-section">
+          <div class="panel-section-header">
+            <h3>Dispositivo USB</h3>
+            <button id="btnRefreshDevices" class="mini-icon-btn" type="button" title="Atualizar lista de dispositivos USB">
+              ↻
+            </button>
+          </div>
+
+          <label class="field-label" for="videoDeviceSelect">Placa de Captura / Vídeo</label>
+          <select id="videoDeviceSelect" class="field-select"></select>
+
+          <div class="panel-row-inline">
+            <button id="btnToggleSimulation" class="chip-toggle-btn" type="button" title="Ativar ou desativar sinal de teste sem placa física">
+              ▶ Sinal de Teste
+            </button>
+            <span id="videoDriverHint" class="micro-hint">Sem inversão</span>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-section-header">
+            <h3>Áudio do Dispositivo</h3>
+            <button id="btnAutoPairAudio" class="mini-text-btn" type="button" title="Parear áudio automaticamente com a placa selecionada">
+              Parear
+            </button>
+          </div>
+
+          <label class="field-label" for="audioDeviceSelect">Entrada de Áudio USB</label>
+          <select id="audioDeviceSelect" class="field-select"></select>
+          <div id="audioStatusLabel" class="micro-hint">Aguardando entrada de áudio</div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-section-header">
+            <h3>Visualização</h3>
+          </div>
+
+          <label class="field-label" for="previewPresetSelect">Resolução &amp; FPS (Baixa Latência)</label>
+          <select id="previewPresetSelect" class="field-select"></select>
+
+          <label class="checkbox-row" title="Mantenha desmarcado para placas de captura e Nintendo Switch">
+            <input id="chkMirrorHorizontal" type="checkbox" />
+            <span>Espelhar horizontalmente (desligado por padrão)</span>
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-section-header">
+            <h3>Gravação Atual</h3>
+            <button id="btnQuickSettings" class="mini-text-btn" type="button">Configurar</button>
+          </div>
+          <div class="summary-card">
+            <div class="summary-line">
+              <span>Qualidade / Formato</span>
+              <strong id="summaryQualityFormat">1080p · MP4</strong>
+            </div>
+            <div class="summary-line">
+              <span>Atalhos</span>
+              <strong id="summaryHotkeys">F9 / F10 / F11</strong>
+            </div>
+            <div class="summary-path" id="summaryOutputDir" title="">Pasta: —</div>
+            <button id="btnOpenOutputFolderSide" class="btn-secondary btn-full btn-sm" type="button">
+              📁 Abrir Pasta de Gravações
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section panel-section-grow">
+          <div class="panel-section-header">
+            <h3>Arquivos Recentes</h3>
+            <button id="btnRefreshFiles" class="mini-icon-btn" type="button" title="Atualizar lista">↻</button>
+          </div>
+          <div id="recentFilesList" class="recent-files-list">
+            <div class="recent-empty">Nenhuma gravação ainda</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- SETTINGS MODAL / ABA DE CONFIGURAÇÕES -->
+    <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <img src="assets/capiview-logo.png" alt="" class="modal-logo" />
+            <div>
+              <h2 id="settingsTitle">Configurações do CapiView</h2>
+              <p>Qualidade de gravação, pasta padrão, atalhos e áudio</p>
+            </div>
+          </div>
+          <button id="btnCloseSettings" class="icon-btn" type="button" aria-label="Fechar Configurações">✕</button>
+        </div>
+
+        <div class="modal-tabs" role="tablist">
+          <button class="tab-btn active" type="button" data-tab="recording">Gravação &amp; Pasta</button>
+          <button class="tab-btn" type="button" data-tab="hotkeys">Atalhos de Teclado</button>
+          <button class="tab-btn" type="button" data-tab="av">Áudio &amp; Vídeo</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- TAB 1: RECORDING -->
+          <div id="tab-recording" class="tab-panel active">
+            <div class="setting-block">
+              <label class="setting-heading">Qualidade da Gravação</label>
+              <p class="setting-desc">Define a resolução final do arquivo exportado sem adicionar atraso à tela de jogo.</p>
+              <div class="quality-cards" id="qualityCardGroup">
+                <button type="button" class="quality-card" data-quality="1080p">
+                  <strong>1080p</strong>
+                  <span>Full HD (1920×1080)</span>
+                </button>
+                <button type="button" class="quality-card" data-quality="720p">
+                  <strong>720p</strong>
+                  <span>HD (1280×720)</span>
+                </button>
+                <button type="button" class="quality-card" data-quality="360p">
+                  <strong>360p</strong>
+                  <span>Compacto (640×360)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setting-grid-2">
+              <div class="setting-block">
+                <label class="setting-heading" for="cfgExportFormat">Formato de Exportação</label>
+                <select id="cfgExportFormat" class="field-select">
+                  <option value="mp4">MP4 (H.264 + AAC) — Padrão Recomendado</option>
+                  <option value="mkv">MKV (H.264 + AAC)</option>
+                  <option value="webm">WebM (VP8/VP9 + Opus)</option>
+                </select>
+              </div>
+
+              <div class="setting-block">
+                <label class="setting-heading" for="cfgRecordingFps">Taxa de Quadros da Gravação</label>
+                <select id="cfgRecordingFps" class="field-select">
+                  <option value="60">60 fps (Máxima fluidez)</option>
+                  <option value="30">30 fps (Arquivos menores)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <label class="setting-heading" for="cfgOutputDir">Pasta Padrão de Saída</label>
+              <p class="setting-desc">Todas as gravações e fotos capturadas serão salvas diretamente nesta pasta.</p>
+              <div class="folder-picker-row">
+                <input id="cfgOutputDir" type="text" class="field-input" readonly />
+                <button id="btnChooseFolder" class="btn-primary" type="button">Escolher Pasta...</button>
+                <button id="btnOpenFolderModal" class="btn-secondary" type="button">Abrir</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: HOTKEYS -->
+          <div id="tab-hotkeys" class="tab-panel">
+            <div class="setting-block">
+              <label class="checkbox-row checkbox-card">
+                <input id="cfgGlobalHotkeys" type="checkbox" />
+                <div>
+                  <strong>Ativar atalhos globais do Windows</strong>
+                  <span>Permite iniciar, pausar e parar gravações mesmo se outro aplicativo estiver em primeiro plano (válido para teclas F1–F12 ou combinações com Ctrl/Alt/Shift).</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="hotkey-list">
+              <div class="hotkey-row">
+                <div class="hotkey-info">
+                  <strong>Iniciar Gravação</strong>
+                  <span id="hkStatus-recordStart" class="hk-status-badge">—</span>
+                </div>
+                <div class="hotkey-controls">
+                  <button type="button" class="hotkey-capture-btn" data-hotkey-action="recordStart">F9</button>
+                  <button type="button" class="hotkey-clear-btn" data-hotkey-clear="recordStart" title="Limpar atalho">✕</button>
+                </div>
+              </div>
+
+              <div class="hotkey-row">
+                <div class="hotkey-info">
+                  <strong>Pausar / Retomar Gravação</strong>
+                  <span id="hkStatus-recordPause" class="hk-status-badge">—</span>
+                </div>
+                <div class="hotkey-controls">
+                  <button type="button" class="hotkey-capture-btn" data-hotkey-action="recordPause">F10</button>
+                  <button type="button" class="hotkey-clear-btn" data-hotkey-clear="recordPause" title="Limpar atalho">✕</button>
+                </div>
+              </div>
+
+              <div class="hotkey-row">
+                <div class="hotkey-info">
+                  <strong>Parar e Salvar Gravação</strong>
+                  <span id="hkStatus-recordStop" class="hk-status-badge">—</span>
+                </div>
+                <div class="hotkey-controls">
+                  <button type="button" class="hotkey-capture-btn" data-hotkey-action="recordStop">F11</button>
+                  <button type="button" class="hotkey-clear-btn" data-hotkey-clear="recordStop" title="Limpar atalho">✕</button>
+                </div>
+              </div>
+
+              <div class="hotkey-row">
+                <div class="hotkey-info">
+                  <strong>Silenciar / Ativar Volume</strong>
+                  <span id="hkStatus-toggleMute" class="hk-status-badge">—</span>
+                </div>
+                <div class="hotkey-controls">
+                  <button type="button" class="hotkey-capture-btn" data-hotkey-action="toggleMute">M</button>
+                  <button type="button" class="hotkey-clear-btn" data-hotkey-clear="toggleMute" title="Limpar atalho">✕</button>
+                </div>
+              </div>
+
+              <div class="hotkey-row">
+                <div class="hotkey-info">
+                  <strong>Maximizar Tela / Tela Cheia</strong>
+                  <span id="hkStatus-toggleFullscreen" class="hk-status-badge">—</span>
+                </div>
+                <div class="hotkey-controls">
+                  <button type="button" class="hotkey-capture-btn" data-hotkey-action="toggleFullscreen">F</button>
+                  <button type="button" class="hotkey-clear-btn" data-hotkey-clear="toggleFullscreen" title="Limpar atalho">✕</button>
+                </div>
+              </div>
+
+              <div class="hotkey-row">
+                <div class="hotkey-info">
+                  <strong>Capturar Foto (PNG)</strong>
+                  <span id="hkStatus-takeSnapshot" class="hk-status-badge">—</span>
+                </div>
+                <div class="hotkey-controls">
+                  <button type="button" class="hotkey-capture-btn" data-hotkey-action="takeSnapshot">F8</button>
+                  <button type="button" class="hotkey-clear-btn" data-hotkey-clear="takeSnapshot" title="Limpar atalho">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: AUDIO & VIDEO -->
+          <div id="tab-av" class="tab-panel">
+            <div class="setting-block">
+              <label class="setting-heading" for="cfgAudioOutput">Dispositivo de Saída de Áudio (Monitoramento)</label>
+              <p class="setting-desc">Escolha onde o som do dispositivo visualizado (ex.: Nintendo Switch) será reproduzido.</p>
+              <select id="cfgAudioOutput" class="field-select"></select>
+            </div>
+
+            <div class="setting-block">
+              <label class="checkbox-row checkbox-card">
+                <input id="cfgLinkMonitorVolume" type="checkbox" />
+                <div>
+                  <strong>Aplicar volume do monitor também no áudio gravado</strong>
+                  <span>Quando desmarcado (recomendado), você pode abaixar ou silenciar o som nos alto-falantes do notebook sem deixar o vídeo gravado mudo.</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="setting-block info-callout">
+              <strong>Arquitetura Baixa Latência &amp; Orientação Fiel</strong>
+              <p>
+                O CapiView exibe o vídeo diretamente do stream USB para a placa gráfica sem cópias intermediárias nem espelhamento horizontal, garantindo resposta imediata para jogos e leitura perfeita de menus.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnResetSettings" class="btn-ghost" type="button">Restaurar Padrões</button>
+          <button id="btnDoneSettings" class="btn-primary" type="button">Concluir</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+  </div>
+
+  <script src="js/video-engine.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/recorder-client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+name: Release Windows Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build Windows NSIS installer
+        run: npm run build:win
+
+      - name: Verify installer asset exists with deterministic name
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "dist/CapiView-Setup.exe")) {
+            throw "Expected dist/CapiView-Setup.exe was not generated!"
+          }
+          Get-Item "dist/CapiView-Setup.exe" | Format-List Name, Length
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
+          name: CapiView ${{ github.ref_name == 'main' && 'v1.0.0' || github.ref_name }}
+          generate_release_notes: true
+          make_latest: true
+          files: |
+            dist/CapiView-Setup.exe

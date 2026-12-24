@@ -1,0 +1,41 @@
+appId: com.elisedemilo.capiview
+productName: CapiView
+copyright: Copyright © 2026 Elise de Milo
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - src/**/*
+  - assets/**/*
+  - package.json
+  - LICENSE
+
+asarUnpack:
+  - node_modules/ffmpeg-static/**/*
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/icons/icon.ico
+  artifactName: CapiView-Setup.exe
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: CapiView
+  menuCategory: CapiView
+  license: LICENSE
+  installerIcon: assets/icons/icon.ico
+  uninstallerIcon: assets/icons/icon.ico
+  installerHeaderIcon: assets/icons/icon.ico
+  include: build/installer.nsh
+  artifactName: CapiView-Setup.exe
+  uninstallDisplayName: CapiView
+  runAfterFinish: true

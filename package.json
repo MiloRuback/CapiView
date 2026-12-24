@@ -1,0 +1,34 @@
+{
+  "name": "capiview",
+  "productName": "CapiView",
+  "version": "1.0.0",
+  "description": "Visualizador e gravador de baixa latência para placas de captura USB e Nintendo Switch no Windows",
+  "author": {
+    "name": "Elise de Milo"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/MiloRuback/CapiView",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MiloRuback/CapiView.git"
+  },
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/run-e2e.mjs",
+    "verify:links": "node scripts/verify-release-link.mjs",
+    "verify:links:remote": "node scripts/verify-release-link.mjs --check-remote",
+    "build:win": "electron-builder --win nsis",
+    "build:dir": "electron-builder --win --dir"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright": "^1.66.1",
+    "vitest": "^5.1.2"
+  }
+}

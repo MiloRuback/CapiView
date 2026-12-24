@@ -45,10 +45,6 @@
   - Link da página de Release: `https://github.com/MiloRuback/CapiView/releases/latest`
   - `electron-builder.yml`: `artifactName: CapiView-Setup.exe`
   - Workflow automático `.github/workflows/release.yml`: envia `dist/CapiView-Setup.exe` no Release ao publicar tag `v*`.
-- **Inspeção remota executada após o envio ao GitHub (`main` e tag `v1.0.0` enviados):**
-  - `git push origin main` e `git push origin v1.0.0` concluídos com sucesso para `https://github.com/MiloRuback/CapiView.git`, disparando o workflow `.github/workflows/release.yml`.
-  - A checagem HTTP pública (`npm run verify:links:remote` / `fetch HEAD`) retornou `404` tanto para `https://github.com/MiloRuback/CapiView` quanto para `.../releases/latest` e `.../releases/latest/download/CapiView-Setup.exe`, indicando que o repositório está configurado como **Privado** no GitHub (ou aguardando conclusão/visibilidade pública).
-  - A tentativa de inspeção via navegador autenticado encontrou o Chrome sem depuração remota habilitada (`chrome://inspect/#remote-debugging` ausente / sem `DevToolsActivePort`).
-- **Ação final de validação recomendada para a desenvolvedora:**
-  1. Verificar em `https://github.com/MiloRuback/CapiView/actions` se o workflow `Release Windows Installer` para `v1.0.0` concluiu com sucesso e gerou o Release com `CapiView-Setup.exe`.
-  2. Se desejar download público aberto sem login (e aprovação automática de `npm run verify:links:remote`), alterar a visibilidade do repositório no GitHub para **Público** e testar o botão **Download** diretamente no `README.md`.
+- **Inspeção remota executada após o envio ao GitHub (`gh` CLI oficial):**
+  - A inspeção da execução `#51673464551` no GitHub Actions revelou que todos os passos (`npm ci`, `npm test`, empacotamento Electron e criação do `dist\CapiView-Setup.exe`) executaram corretamente no runner `windows-latest`, mas o `electron-builder` acionou publicação implícita ao detectar a tag `v1.0.0` sem `GH_TOKEN` definido, falhando antes da etapa `softprops/action-gh-release@v2` (o que explicava o `404` no botão de Download).
+  - **Correção aplicada:** Adicionado `--publish never` ao script `"build:win"` em `package.json`, garantindo que o `electron-builder` apenas gere o instalador e deixe a publicação do Release sob responsabilidade exclusiva da etapa `Publish GitHub Release` do workflow `.github/workflows/release.yml`.

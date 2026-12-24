@@ -19,7 +19,7 @@
     "test:e2e": "node tests/e2e/run-e2e.mjs",
     "verify:links": "node scripts/verify-release-link.mjs",
     "verify:links:remote": "node scripts/verify-release-link.mjs --check-remote",
-    "build:win": "electron-builder --win nsis",
+    "build:win": "electron-builder --win nsis --publish never",
     "build:dir": "electron-builder --win --dir"
   },
   "dependencies": {

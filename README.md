@@ -10,7 +10,7 @@
 
 [![Download CapiView para Windows](https://img.shields.io/badge/⬇_DOWNLOAD_CAPIVIEW-Instalador_Windows_(.exe)-E09145?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/MiloRuback/CapiView/releases/latest/download/CapiView-Setup.exe)
 
-[![Último Release](https://img.shields.io/badge/Ver_Release_Mais_Recente-v1.0.0-3EC9A7?style=flat-square&logo=github)](https://github.com/MiloRuback/CapiView/releases/latest)
+[![Último Release](https://img.shields.io/badge/Ver_Release_Mais_Recente-v1.0.1-3EC9A7?style=flat-square&logo=github)](https://github.com/MiloRuback/CapiView/releases/latest)
 [![Licença MIT](https://img.shields.io/badge/Licença-MIT-blue?style=flat-square)](./LICENSE)
 [![Plataforma Windows](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-0078D6?style=flat-square&logo=windows)](https://github.com/MiloRuback/CapiView/releases/latest)
 

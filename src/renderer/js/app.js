@@ -101,6 +101,7 @@
   let capturingHotkeyAction = null;
   let isStageFullscreen = false;
   let hudHideTimer = null;
+  const HUD_AUTO_HIDE_DELAY_MS = 2500;
 
   const videoEngine = new window.CapiViewVideoEngine(dom.previewVideo, {
     onTelemetry: (meta) => {
@@ -527,13 +528,21 @@
     hudHideTimer = setTimeout(() => {
       const settingsOpen = !dom.settingsModal.classList.contains('hidden');
       const overDock = dom.controlDock.matches(':hover') || dom.fullscreenTopHud.matches(':hover');
-      const focusedInsideHud =
-        dom.controlDock.contains(document.activeElement) ||
-        dom.fullscreenTopHud.contains(document.activeElement);
-      if (isStageFullscreen && !settingsOpen && !overDock && !focusedInsideHud) {
-        dom.appRoot.classList.add('hud-hidden');
-      }
-    }, 4500);
+      if (isStageFullscreen && !settingsOpen && !overDock) hideStageHud();
+    }, HUD_AUTO_HIDE_DELAY_MS);
+  }
+
+  function hideStageHud() {
+    clearTimeout(hudHideTimer);
+    if (!isStageFullscreen) return;
+
+    // A focused HUD button used to block later auto-hide cycles after fullscreen
+    // was entered a second time. Release that focus before hiding every overlay.
+    const activeElement = document.activeElement;
+    if (dom.controlDock.contains(activeElement) || dom.fullscreenTopHud.contains(activeElement)) {
+      activeElement.blur();
+    }
+    dom.appRoot.classList.add('hud-hidden');
   }
 
   async function setStageFullscreen(enable) {
@@ -797,6 +806,12 @@
       document.addEventListener(evtName, () => {
         if (isStageFullscreen) scheduleHudAutoHide();
       });
+    });
+
+    // Leaving the application window must clear every overlay immediately,
+    // including recording and export status. The next activity wakes the HUD.
+    document.addEventListener('mouseout', (e) => {
+      if (isStageFullscreen && !e.relatedTarget) hideStageHud();
     });
 
     // Local window key handler (works in normal, maximized & fullscreen stage)

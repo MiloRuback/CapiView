@@ -127,12 +127,34 @@ try {
   // 5. Enter Maximized / Fullscreen Stage Mode and test ALL controls inside it!
   await window.click('#btnFullscreen');
   await window.waitForSelector('#appRoot.is-stage-fullscreen');
-  await window.waitForTimeout(400);
+  await window.waitForTimeout(2800);
+  assert.equal(
+    await window.locator('#appRoot').evaluate((el) => el.classList.contains('hud-hidden')),
+    true,
+    'Fullscreen HUD should hide after the short inactivity delay'
+  );
+  await window.mouse.move(640, 700);
+  await window.waitForTimeout(100);
+  assert.equal(
+    await window.locator('#appRoot').evaluate((el) => el.classList.contains('hud-hidden')),
+    false,
+    'Mouse activity should reveal the fullscreen HUD'
+  );
 
   // Start recording while maximized!
   await window.click('#btnRecStart');
   await window.waitForFunction(() => document.getElementById('btnRecPause').disabled === false);
   await window.waitForTimeout(1300);
+
+  // Recording status belongs to the HUD too: leaving the app window hides it.
+  await window.locator('#appRoot').evaluate(() => {
+    document.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: null }));
+  });
+  await window.waitForTimeout(100);
+  assert.equal(await window.locator('#appRoot').evaluate((el) => el.classList.contains('hud-hidden')), true);
+  assert.equal(await window.locator('#fullscreenRecPill').evaluate((el) => getComputedStyle(el).opacity), '0');
+  await window.mouse.move(640, 700);
+  await window.waitForTimeout(100);
 
   // Screenshot 4: Maximized / Fullscreen HUD while actively recording
   await window.mouse.move(640, 700);
@@ -141,13 +163,16 @@ try {
   console.log('[E2E] Captured capiview-fullscreen-hud.png');
 
   // Pause -> Resume -> Snapshot -> Stop while STILL maximized!
+  await window.mouse.move(642, 700);
   await window.click('#btnRecPause');
   await window.waitForTimeout(500);
   assert.equal(await window.locator('#pauseBtnLabel').textContent(), 'Retomar');
 
+  await window.mouse.move(644, 700);
   await window.click('#btnRecPause'); // Resume
   await window.waitForTimeout(900);
 
+  await window.mouse.move(646, 700);
   await window.click('#btnSnapshot');
   await window.waitForTimeout(400);
 

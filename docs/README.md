@@ -27,4 +27,5 @@ Conforme solicitado nas diretrizes do projeto, cada fase implementada gera um re
 - [02-RELATORIO-FASE2-CAPTURA-VIDEO-AUDIO.md](./reports/02-RELATORIO-FASE2-CAPTURA-VIDEO-AUDIO.md) — Relatório da Fase 2: Núcleo Electron e Engine de Vídeo/Áudio Baixa Latência.
 - [03-RELATORIO-FASE3-E-4-GRAVACAO-CONFIG-ATALHOS.md](./reports/03-RELATORIO-FASE3-E-4-GRAVACAO-CONFIG-ATALHOS.md) — Relatório das Fases 3 e 4: Gravação MP4 (FFmpeg), Configurações Persistentes e Atalhos.
 - [04-RELATORIO-FASE5-INTERFACE-MAXIMIZADA.md](./reports/04-RELATORIO-FASE5-INTERFACE-MAXIMIZADA.md) — Relatório da Fase 5: Interface Principal, Aba de Configurações e Modo Maximizado (HUD).
+- [06-RELATORIO-HUD-TELA-CHEIA.md](./reports/06-RELATORIO-HUD-TELA-CHEIA.md) — Correção da ocultação do HUD, gravação e exportação em tela cheia.
 - [05-RELATORIO-FINAL-TESTES-INSTALADOR.md](./reports/05-RELATORIO-FINAL-TESTES-INSTALADOR.md) — Relatório da Fase 6: Testes Unitários/E2E, Instalador NSIS (`.exe`) e Inspeção Anti-404 do Download.

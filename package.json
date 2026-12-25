@@ -1,7 +1,7 @@
 {
   "name": "capiview",
   "productName": "CapiView",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Visualizador e gravador de baixa latência para placas de captura USB e Nintendo Switch no Windows",
   "author": {
     "name": "Elise de Milo"
